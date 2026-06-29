@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <!-- Background gradient: deep space -->
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#1e1040"/>
+      <stop offset="100%" stop-color="#0a0618"/>
+    </radialGradient>
+
+    <!-- Core glow gradient -->
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#a78bfa"/>
+      <stop offset="60%"  stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </radialGradient>
+
+    <!-- Star / N gradient -->
+    <linearGradient id="nGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#e0d0ff"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+
+    <!-- Orbit ring gradient -->
+    <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#06b6d4" stop-opacity="0"/>
+      <stop offset="40%"  stop-color="#06b6d4" stop-opacity="0.9"/>
+      <stop offset="60%"  stop-color="#a78bfa" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Drop shadow for the core -->
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Subtle outer glow on the badge -->
+    <filter id="outerGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- ── Badge background ───────────────────────────────────────── -->
+  <rect x="8" y="8" width="184" height="184" rx="36" fill="url(#bg)" filter="url(#outerGlow)"/>
+
+  <!-- Subtle border -->
+  <rect x="8" y="8" width="184" height="184" rx="36"
+        fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-opacity="0.4"/>
+
+  <!-- ── Background star field ──────────────────────────────────── -->
+  <circle cx="32"  cy="38"  r="1"   fill="#e0d0ff" opacity="0.5"/>
+  <circle cx="60"  cy="25"  r="1.2" fill="#06b6d4" opacity="0.6"/>
+  <circle cx="140" cy="30"  r="1"   fill="#e0d0ff" opacity="0.45"/>
+  <circle cx="170" cy="48"  r="1.3" fill="#a78bfa" opacity="0.55"/>
+  <circle cx="25"  cy="155" r="1"   fill="#06b6d4" opacity="0.5"/>
+  <circle cx="55"  cy="170" r="1.2" fill="#e0d0ff" opacity="0.4"/>
+  <circle cx="165" cy="160" r="1"   fill="#a78bfa" opacity="0.5"/>
+  <circle cx="175" cy="135" r="1.3" fill="#06b6d4" opacity="0.45"/>
+  <circle cx="48"  cy="90"  r="0.9" fill="#e0d0ff" opacity="0.35"/>
+  <circle cx="155" cy="85"  r="0.9" fill="#06b6d4" opacity="0.35"/>
+
+  <!-- ── Outer orbit ring ───────────────────────────────────────── -->
+  <ellipse cx="100" cy="100" rx="72" ry="22"
+           fill="none" stroke="url(#orbitGrad)" stroke-width="1.5"
+           stroke-dasharray="8 4" opacity="0.55"
+           transform="rotate(-25 100 100)"/>
+
+  <!-- ── Inner orbit ring ───────────────────────────────────────── -->
+  <ellipse cx="100" cy="100" rx="54" ry="16"
+           fill="none" stroke="#06b6d4" stroke-width="1"
+           stroke-dasharray="5 5" opacity="0.35"
+           transform="rotate(20 100 100)"/>
+
+  <!-- ── Chain node dots on orbits ─────────────────────────────── -->
+  <!-- Ethereum node -->
+  <circle cx="34"  cy="91"  r="4" fill="#06b6d4" opacity="0.9" filter="url(#glow)"/>
+  <!-- Stellar node -->
+  <circle cx="166" cy="109" r="4" fill="#a78bfa" opacity="0.9" filter="url(#glow)"/>
+  <!-- Solana node -->
+  <circle cx="105" cy="57"  r="3.5" fill="#06b6d4" opacity="0.75"/>
+  <!-- Base node -->
+  <circle cx="97"  cy="143" r="3.5" fill="#a78bfa" opacity="0.75"/>
+
+  <!-- ── Core glow disc ─────────────────────────────────────────── -->
+  <circle cx="100" cy="100" r="34" fill="url(#coreGlow)" filter="url(#glow)" opacity="0.95"/>
+  <circle cx="100" cy="100" r="34" fill="none" stroke="#c4b5fd" stroke-width="1" stroke-opacity="0.5"/>
+
+  <!-- ── Stylised N mark ────────────────────────────────────────── -->
+  <!--
+    Two verticals + one diagonal stroke forming a clean "N"
+    centred at (100, 100), cap-height ~34px
+  -->
+  <g fill="none" stroke="url(#nGrad)" stroke-width="5.5"
+     stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left vertical -->
+    <line x1="83" y1="117" x2="83" y2="83"/>
+    <!-- Diagonal -->
+    <line x1="83" y1="83"  x2="117" y2="117"/>
+    <!-- Right vertical -->
+    <line x1="117" y1="117" x2="117" y2="83"/>
+  </g>
+
+  <!-- ── Small star accent (top-right of core) ─────────────────── -->
+  <g transform="translate(124, 76)" fill="#fde68a" opacity="0.9">
+    <polygon points="0,-5 1.2,-1.7 4.8,-1.5 2.0,0.6 3.0,4.0 0,2.0 -3.0,4.0 -2.0,0.6 -4.8,-1.5 -1.2,-1.7"
+             transform="scale(0.8)"/>
+  </g>
+</svg>

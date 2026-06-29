@@ -1,0 +1,99 @@
+import { loadConfig } from "./config.js";
+import { getLogger } from "./logger.js";
+import { openDatabase } from "./persistence/db.js";
+import { OrdersRepository } from "./persistence/orders-repo.js";
+import { OrderService } from "./services/order-service.js";
+import { QuoteService } from "./services/quote-service.js";
+import { SecretService } from "./services/secret-service.js";
+import { createApp } from "./server/app.js";
+import { EthereumListener } from "./listeners/ethereum-listener.js";
+import { SorobanListener } from "./listeners/soroban-listener.js";
+import { SolanaListener } from "./listeners/solana-listener.js";
+import { Reconciler } from "./reconciliation/reconciler.js";
+import { StaleCleanupService } from "./services/stale-cleanup.js";
+import { createReadinessChecks } from "./readiness.js";
+import { retryAsync } from "./retry.js";
+
+async function main(): Promise<void> {
+  const cfg = loadConfig();
+  const log = getLogger(cfg.logLevel);
+  log.info({ network: cfg.network, port: cfg.port }, "NovaHaven coordinator starting");
+
+  const db = await retryAsync(() => openDatabase(cfg.databaseUrl), {
+  maxAttempts: 5,
+  baseDelayMs: 500,
+  jitterMs: 200,
+});
+  const repo = new OrdersRepository(db);
+  const orders = new OrderService(repo, log);
+  const secrets = new SecretService(orders, log, cfg.secretStorageKey ?? undefined);
+  const quotes = new QuoteService(log);
+
+  const reconciler = new Reconciler(cfg, orders, log);
+  const staleCleanup = new StaleCleanupService(repo, log);
+
+  const app = createApp({
+    log,
+    corsOrigin: cfg.corsOrigin,
+    orders,
+    secrets,
+    quotes,
+    getReconciliationStatus: () => reconciler.getStatus(),
+    getReadinessChecks: createReadinessChecks({
+      cfg,
+      db,
+      getReconciliationStatus: () => reconciler.getStatus()
+    })
+  });
+
+  const server = app.listen(cfg.port, () => {
+    log.info({ port: cfg.port }, "HTTP server listening");
+  });
+
+  // Run reconciliation once at startup, then every poll interval.
+  void reconciler.run();
+  const reconcileInterval = setInterval(
+    () => void reconciler.run(),
+    cfg.pollIntervalMs * 4 // ~1 min at default 15s poll
+  );
+
+  // Periodic expiry scan: mark src_locked / dst_locked orders as `expired`
+  // once their timelock has passed.  Runs at the same cadence as reconciliation
+  // so expiry is visible within ~1 min at default settings.
+  const runExpiry = (): void => {
+    orders.expireStaleOrders().then((n) => {
+      if (n > 0) log.info({ count: n }, "expired stale orders by timelock");
+    }).catch((err) => log.warn({ err }, "order expiry scan failed"));
+  };
+  void runExpiry();
+  const expiryInterval = setInterval(runExpiry, cfg.pollIntervalMs * 4);
+
+  const ethListener = new EthereumListener(cfg, orders, log);
+  const sorobanListener = new SorobanListener(cfg, orders, log);
+  const solanaListener = new SolanaListener(cfg, orders, log);
+  await Promise.all([
+    retryAsync(() => ethListener.start()),
+    retryAsync(() => sorobanListener.start()),
+    retryAsync(() => solanaListener.start()),
+  ]);
+
+  const shutdown = async (signal: string) => {
+    log.info({ signal }, "shutting down");
+    clearInterval(reconcileInterval);
+    clearInterval(expiryInterval);
+    ethListener.stop();
+    sorobanListener.stop();
+    solanaListener.stop();
+    server.close(() => {
+      if ('close' in db) (db as any).close();
+      process.exit(0);
+    });
+  };
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+}
+
+main().catch((err) => {
+  console.error("Fatal coordinator startup error:", err);
+  process.exit(1);
+});

@@ -1,0 +1,70 @@
+{
+  "name": "NovaHaven",
+  "version": "1.0.0",
+  "description": "NovaHaven — non-custodial cross-chain atomic swap bridge: Ethereum · Stellar · Solana",
+  "type": "module",
+  "private": true,
+  "workspaces": [
+    "contracts",
+    "relayer",
+    "frontend",
+    "resolver",
+    "coordinator",
+    "e2e",
+    "packages/*"
+  ],
+  "packageManager": "pnpm@8.15.0",
+  "scripts": {
+    "dev": "pnpm -r dev",
+    "build": "pnpm -r build",
+    "build:prod": "NODE_ENV=production pnpm -r build",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @novahaven/e2e test",
+    "lint": "pnpm -r lint",
+    "clean": "pnpm -r clean && rm -rf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\" --ignore-path .gitignore",
+    "contracts:compile": "pnpm --filter @novahaven/contracts compile",
+    "contracts:deploy:sepolia": "pnpm --filter @novahaven/contracts deploy:sepolia",
+    "contracts:deploy:mainnet": "pnpm --filter @novahaven/contracts deploy:mainnet",
+    "coordinator:dev": "pnpm --filter @novahaven/coordinator dev",
+    "coordinator:start": "pnpm --filter @novahaven/coordinator start",
+    "relayer:dev": "pnpm --filter @novahaven/relayer dev",
+    "relayer:start": "pnpm --filter @novahaven/relayer start",
+    "relayer:start:prod": "NODE_ENV=production pnpm --filter @novahaven/relayer start",
+    "frontend:dev": "pnpm --filter @novahaven/frontend dev",
+    "frontend:build": "pnpm --filter @novahaven/frontend build",
+    "frontend:preview": "pnpm --filter @novahaven/frontend preview",
+    "health:check": "curl -s http://localhost:3001/health | jq .",
+    "validate:manifests": "node scripts/validate-workspace.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.16.0",
+    "@typescript-eslint/parser": "^6.16.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nova-haven/nova-haven-core.git"
+  },
+  "keywords": [
+    "cross-chain",
+    "ethereum",
+    "stellar",
+    "solana",
+    "bridge",
+    "defi",
+    "htlc",
+    "atomic-swap"
+  ],
+  "author": "NovaHaven Team",
+  "license": "MIT",
+  "dependencies": {}
+}
